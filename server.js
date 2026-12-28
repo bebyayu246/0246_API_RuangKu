@@ -1,21 +1,27 @@
-const express = require("express");
-const cors = require("cors");
 require("dotenv").config();
 
-const app = express();
+const app = require("./app");
+const sequelize = require("./config/database");
 
-app.use(cors());
-app.use(express.json());
-
-app.get("/", (req, res) => {
-    res.json({
-        success: true,
-        message: "Backend RuangKu berhasil dijalankan"
-    });
-});
+// Import semua model dan relasinya
+require("./models");
 
 const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
-    console.log(`Server berjalan di port ${PORT}`);
-});
+async function startServer() {
+    try {
+        await sequelize.authenticate();
+
+        console.log("Database MySQL berhasil terhubung!");
+
+        app.listen(PORT, () => {
+            console.log(`Server berjalan di port ${PORT}`);
+        });
+
+    } catch (error) {
+        console.error("Gagal menjalankan server:", error.message);
+        process.exit(1);
+    }
+}
+
+startServer();
