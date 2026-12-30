@@ -1,6 +1,10 @@
 const db = require("../models");
 const sequelize = require("../config/database");
 const { Op } = require("sequelize");
+const {
+    validateBookingSchedule,
+    validatePurpose
+} = require("../validators/commonValidator");
 
 const Booking = db.Booking;
 const Room = db.Room;
@@ -135,13 +139,24 @@ function validateBookingData(data) {
         );
     }
 
-    if (
-        typeof data.tujuan !== "string" ||
-        !data.tujuan.trim()
-    ) {
+    const scheduleCheck = validateBookingSchedule(
+        data.tanggal_peminjaman,
+        jamMulai,
+        jamSelesai
+    );
+
+    if (!scheduleCheck.valid) {
         throw createError(
             400,
-            "Tujuan peminjaman wajib diisi"
+            scheduleCheck.message
+        );
+    }
+
+    const purposeCheck = validatePurpose(data.tujuan);
+    if (!purposeCheck.valid) {
+        throw createError(
+            400,
+            purposeCheck.message
         );
     }
 
@@ -151,7 +166,7 @@ function validateBookingData(data) {
             data.tanggal_peminjaman,
         jam_mulai: jamMulai,
         jam_selesai: jamSelesai,
-        tujuan: data.tujuan.trim()
+        tujuan: purposeCheck.value
     };
 }
 

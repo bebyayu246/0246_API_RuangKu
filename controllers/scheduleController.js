@@ -1,6 +1,7 @@
 const { Op } = require("sequelize");
 const sequelize = require("../config/database");
 const db = require("../models");
+const { validateActivityName } = require("../validators/commonValidator");
 
 const Schedule = db.Schedule;
 const Room = db.Room;
@@ -109,15 +110,9 @@ function validateSchedule(data) {
         throw createError(400, "ID ruangan tidak valid");
     }
 
-    if (
-        typeof data.nama_kegiatan !== "string" ||
-        !data.nama_kegiatan.trim()
-    ) {
-        throw createError(400, "Nama kegiatan wajib diisi");
-    }
-
-    if (data.nama_kegiatan.trim().length > 150) {
-        throw createError(400, "Nama kegiatan maksimal 150 karakter");
+    const activityCheck = validateActivityName(data.nama_kegiatan);
+    if (!activityCheck.valid) {
+        throw createError(400, activityCheck.message);
     }
 
     if (!isValidDate(data.tanggal)) {
