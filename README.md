@@ -197,7 +197,7 @@ Berikut merupakan catatan perkembangan pengembangan project RuangKu berdasarkan 
 - Menyiapkan backend untuk integrasi dengan aplikasi Android RuangKu.
 
 
-🗓️ **Minggu 3 (Final)**
+🗓️ Minggu 3 (Final)
 
 📌 **Progres 29–30 Desember 2026 – Penyelesaian Fitur, Validasi Terpusat, dan Finalisasi Project**
 
