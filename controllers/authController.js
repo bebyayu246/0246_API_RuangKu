@@ -3,6 +3,12 @@ const db = require("../models");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
+const validationConfig = require("../config/validationConfig");
+const {
+    validateName,
+    validateEmailFormat,
+    validateUmyEmail
+} = require("../validators/commonValidator");
 
 const User = db.User;
 
@@ -42,24 +48,42 @@ function hashRefreshToken(token) {
 // REGISTER USER
 async function register(req, res) {
     try {
-        const { nama, email, password } = req.body;
+        const { nama, email, password } = req.body || {};
 
-        if (!nama || !email || !password) {
+        const nameCheck = validateName(nama);
+        if (!nameCheck.valid) {
             return res.status(400).json({
                 success: false,
-                message: "Nama, email, dan password wajib diisi"
+                message: nameCheck.message
             });
         }
 
-        if (password.length < 8) {
+        const emailCheck = validateUmyEmail(email);
+        if (!emailCheck.valid) {
             return res.status(400).json({
                 success: false,
-                message: "Password minimal 8 karakter"
+                message: emailCheck.message
             });
         }
+
+        if (typeof password !== "string" || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "Password wajib diisi"
+            });
+        }
+
+        if (password.length < validationConfig.MIN_PASSWORD_LENGTH) {
+            return res.status(400).json({
+                success: false,
+                message: `Password minimal ${validationConfig.MIN_PASSWORD_LENGTH} karakter`
+            });
+        }
+
+        const cleanEmail = emailCheck.value;
 
         const existingUser = await User.findOne({
-            where: { email }
+            where: { email: cleanEmail }
         });
 
         if (existingUser) {
@@ -72,8 +96,8 @@ async function register(req, res) {
         const passwordHash = await bcrypt.hash(password, 10);
 
         const user = await User.create({
-            nama,
-            email,
+            nama: nameCheck.value,
+            email: cleanEmail,
             password_hash: passwordHash,
             role: "user"
         });
@@ -100,24 +124,45 @@ async function register(req, res) {
 // LOGIN
 async function login(req, res) {
     try {
-        const { email, password } = req.body;
+        const { email, password } = req.body || {};
 
-        if (!email || !password) {
+        const emailCheck = validateEmailFormat(email);
+        if (!emailCheck.valid) {
             return res.status(400).json({
                 success: false,
-                message: "Email dan password wajib diisi"
+                message: emailCheck.message
             });
         }
 
+        if (typeof password !== "string" || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "Password wajib diisi"
+            });
+        }
+
+        const cleanEmail = emailCheck.value;
+
         const user = await User.findOne({
-            where: { email }
+            where: { email: cleanEmail }
         });
 
         if (!user) {
             return res.status(401).json({
                 success: false,
-                message: "Email atau password salah"
+                message: "Email atau kata sandi salah"
             });
+        }
+
+        // User wajib menggunakan domain @umy.ac.id; Admin dipertahankan sesuai mekanisme pengelola
+        if (user.role === "user") {
+            const umyCheck = validateUmyEmail(cleanEmail);
+            if (!umyCheck.valid) {
+                return res.status(403).json({
+                    success: false,
+                    message: umyCheck.message
+                });
+            }
         }
 
         const passwordValid = await bcrypt.compare(
@@ -128,7 +173,7 @@ async function login(req, res) {
         if (!passwordValid) {
             return res.status(401).json({
                 success: false,
-                message: "Email atau password salah"
+                message: "Email atau kata sandi salah"
             });
         }
 
