@@ -78,21 +78,15 @@ async function createBuilding(req, res) {
             });
         }
 
-        // Validasi lokasi
-        if (
-            typeof lokasi !== "string" ||
-            !lokasi.trim()
-        ) {
-            return res.status(400).json({
-                success: false,
-                message: "Lokasi wajib diisi"
-            });
-        }
+        const cleanLokasi =
+            typeof lokasi === "string" && lokasi.trim()
+                ? lokasi.trim()
+                : null;
 
         const building = await Building.create({
             nama_gedung: nama_gedung.trim(),
             deskripsi: deskripsi.trim(),
-            lokasi: lokasi.trim()
+            lokasi: cleanLokasi
         });
 
         return res.status(201).json({
@@ -152,21 +146,15 @@ async function updateBuilding(req, res) {
             });
         }
 
-        // Validasi lokasi
-        if (
-            typeof lokasi !== "string" ||
-            !lokasi.trim()
-        ) {
-            return res.status(400).json({
-                success: false,
-                message: "Lokasi wajib diisi"
-            });
-        }
+        const cleanLokasi =
+            typeof lokasi === "string" && lokasi.trim()
+                ? lokasi.trim()
+                : null;
 
         await building.update({
             nama_gedung: nama_gedung.trim(),
             deskripsi: deskripsi.trim(),
-            lokasi: lokasi.trim()
+            lokasi: cleanLokasi
         });
 
         return res.status(200).json({

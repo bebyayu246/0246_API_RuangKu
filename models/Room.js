@@ -25,6 +25,11 @@ const Room = sequelize.define(
             allowNull: false
         },
 
+        lokasi: {
+            type: DataTypes.STRING(100),
+            allowNull: true
+        },
+
         deskripsi: {
             type: DataTypes.TEXT,
             allowNull: true

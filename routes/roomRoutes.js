@@ -7,7 +7,8 @@ const {
     getRoomsByBuilding,
     createRoom,
     updateRoom,
-    deleteRoom
+    deleteRoom,
+    getRoomAvailability
 } = require("../controllers/roomController");
 
 const {
@@ -20,6 +21,9 @@ router.get("/", getAllRooms);
 
 // GET ruangan berdasarkan gedung
 router.get("/building/:buildingId", getRoomsByBuilding);
+
+// GET ketersediaan ruangan berdasarkan tanggal dan jam
+router.get("/:id/availability", getRoomAvailability);
 
 // GET detail ruangan
 router.get("/:id", getRoomById);
