@@ -1,6 +1,11 @@
 const db = require("../models");
 const bcrypt = require("bcrypt");
 const { Op } = require("sequelize");
+const {
+    validateName,
+    validateEmailFormat,
+    validateUmyEmail
+} = require("../validators/commonValidator");
 
 const User = db.User;
 
@@ -59,40 +64,30 @@ async function updateProfile(req, res) {
         }
 
         if (nama !== undefined) {
-            if (
-                typeof nama !== "string" ||
-                nama.trim().length === 0
-            ) {
+            const nameCheck = validateName(nama);
+            if (!nameCheck.valid) {
                 return res.status(400).json({
                     success: false,
-                    message: "Nama tidak boleh kosong"
+                    message: nameCheck.message
                 });
             }
 
-            if (nama.trim().length > 100) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Nama maksimal 100 karakter"
-                });
-            }
-
-            user.nama = nama.trim();
+            user.nama = nameCheck.value;
         }
 
         if (email !== undefined) {
-            if (
-                typeof email !== "string" ||
-                !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
-                    email.trim()
-                )
-            ) {
+            const emailCheck = user.role === "user"
+                ? validateUmyEmail(email)
+                : validateEmailFormat(email);
+
+            if (!emailCheck.valid) {
                 return res.status(400).json({
                     success: false,
-                    message: "Format email tidak valid"
+                    message: emailCheck.message
                 });
             }
 
-            const emailBaru = email.trim().toLowerCase();
+            const emailBaru = emailCheck.value;
 
             const existingUser = await User.findOne({
                 where: {
@@ -228,8 +223,33 @@ async function changePassword(req, res) {
     }
 }
 
+// ======================================
+// GET SEMUA PENGGUNA (KHUSUS ADMIN)
+// ======================================
+async function getAllUsers(req, res) {
+    try {
+        const users = await User.findAll({
+            attributes: ["id", "nama", "email", "role", "createdAt"],
+            order: [["createdAt", "DESC"]]
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Berhasil mengambil data pengguna",
+            data: users
+        });
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: "Gagal mengambil data pengguna",
+            error: error.message
+        });
+    }
+}
+
 module.exports = {
     getProfile,
     updateProfile,
-    changePassword
+    changePassword,
+    getAllUsers
 };

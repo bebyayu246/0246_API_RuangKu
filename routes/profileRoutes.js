@@ -4,12 +4,22 @@ const router = express.Router();
 const {
     getProfile,
     updateProfile,
-    changePassword
+    changePassword,
+    getAllUsers
 } = require("../controllers/profileController");
 
 const {
-    verifyToken
+    verifyToken,
+    authorizeRole
 } = require("../middleware/authMiddleware");
+
+// Daftar semua pengguna (Khusus Admin)
+router.get(
+    "/users",
+    verifyToken,
+    authorizeRole("admin"),
+    getAllUsers
+);
 
 // Melihat profil sendiri
 router.get(
